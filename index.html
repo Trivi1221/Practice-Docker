@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Static Job Portal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f9;
+      color: #333;
+    }
+    header {
+      background: #4f46e5;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    h1, h2 {
+      margin: 0.5rem 0;
+    }
+    .container {
+      padding: 1rem;
+    }
+    .company-list, .job-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      padding: 1rem 0;
+    }
+    .company-card, .job-card {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #333;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .company-card:hover, .job-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .job-card h3 {
+      margin: 0.2rem 0;
+    }
+    #search {
+      margin-top: 1rem;
+      padding: 0.5rem;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 5px;
+      border: none;
+    }
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #eee;
+      margin-top: 2rem;
+    }
+    button {
+      margin-top: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 5px;
+      background: #4f46e5;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #3730a3;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Job Portal</h1>
+    <p>Find your dream job with top companies</p>
+    <input type="text" id="search" placeholder="Search jobs...">
+  </header>
+
+  <main class="container">
+    <h2 id="section-title">Companies Hiring</h2>
+    <div id="company-list" class="company-list"></div>
+    <div id="job-list" class="job-list" style="display:none;"></div>
+  </main>
+
+  <footer>
+    <p>© 2025 Job Portal | Built with HTML, CSS, JS</p>
+  </footer>
+
+  <script>
+    const jobsData = {
+      "Google": [
+        { title: "Software Engineer", location: "California, USA", type: "Full-time" },
+        { title: "Product Manager", location: "New York, USA", type: "Full-time" }
+      ],
+      "Microsoft": [
+        { title: "Cloud Architect", location: "Redmond, WA", type: "Full-time" },
+        { title: "Data Scientist", location: "Texas, USA", type: "Internship" }
+      ],
+      "Amazon": [
+        { title: "DevOps Engineer", location: "Seattle, WA", type: "Full-time" },
+        { title: "UI/UX Designer", location: "Remote", type: "Contract" }
+      ],
+      "TCS": [
+        { title: "Java Developer", location: "Bangalore, India", type: "Full-time" },
+        { title: "Test Engineer", location: "Hyderabad, India", type: "Full-time" }
+      ]
+    };
+
+    const companyList = document.getElementById("company-list");
+    const jobList = document.getElementById("job-list");
+    const sectionTitle = document.getElementById("section-title");
+    const searchBox = document.getElementById("search");
+
+    // Show companies
+    function loadCompanies() {
+      sectionTitle.textContent = "Companies Hiring";
+      companyList.style.display = "grid";
+      jobList.style.display = "none";
+      companyList.innerHTML = "";
+      for (let company in jobsData) {
+        const div = document.createElement("div");
+        div.className = "company-card";
+        div.innerHTML = `<h3>${company}</h3><p>${jobsData[company].length} Openings</p>`;
+        div.onclick = () => loadJobs(company);
+        companyList.appendChild(div);
+      }
+    }
+
+    // Show jobs for a company
+    function loadJobs(company) {
+      sectionTitle.textContent = company + " - Job Openings";
+      companyList.style.display = "none";
+      jobList.style.display = "grid";
+      jobList.innerHTML = "";
+      jobsData[company].forEach(job => {
+        const div = document.createElement("div");
+        div.className = "job-card";
+        div.innerHTML = `
+          <h3>${job.title}</h3>
+          <p>📍 ${job.location}</p>
+          <p>💼 ${job.type}</p>
+          <button onclick="alert('Applied for ${job.title} at ${company}')">Apply Now</button>
+        `;
+        jobList.appendChild(div);
+      });
+    }
+
+    // Search jobs globally
+    searchBox.addEventListener("input", (e) => {
+      const query = e.target.value.toLowerCase();
+      if (query === "") {
+        loadCompanies();
+        return;
+      }
+      sectionTitle.textContent = "Search Results";
+      companyList.style.display = "none";
+      jobList.style.display = "grid";
+      jobList.innerHTML = "";
+      for (let company in jobsData) {
+        jobsData[company]
+          .filter(job => job.title.toLowerCase().includes(query) || job.location.toLowerCase().includes(query))
+          .forEach(job => {
+            const div = document.createElement("div");
+            div.className = "job-card";
+            div.innerHTML = `
+              <h3>${job.title}</h3>
+              <p><strong>${company}</strong></p>
+              <p>📍 ${job.location}</p>
+              <p>💼 ${job.type}</p>
+              <button onclick="alert('Applied for ${job.title} at ${company}')">Apply Now</button>
+            `;
+            jobList.appendChild(div);
+          });
+      }
+    });
+
+    // Load companies first
+    loadCompanies();
+  </script>
+</body>
+</html>
